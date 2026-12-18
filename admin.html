@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Doc Fit · لوحة المالك</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+  body{background:#0b0b0c}
+  .wrap{max-width:900px;margin:0 auto;padding:22px 18px 60px}
+  .kpi{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+  .kpi .card{margin:0;padding:18px}
+  .kpi b{font-size:30px;display:block;letter-spacing:-1px}
+  .kpi span{font-size:12px;color:var(--dim-2);font-weight:700}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th,td{text-align:start;padding:10px 8px;border-bottom:1px solid rgba(255,255,255,.06);white-space:nowrap}
+  th{font-size:11px;color:var(--dim-2);font-weight:800;letter-spacing:.5px}
+  td.mail{max-width:170px;overflow:hidden;text-overflow:ellipsis}
+  .scroll{overflow-x:auto;margin:0 -6px}
+  .dot{display:inline-block;width:7px;height:7px;border-radius:99px;background:var(--acc);margin-inline-end:6px}
+  .dot.off{background:#4a4a4f}
+  .rowline{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.06);font-size:13px}
+  .rowline b{font-weight:800}
+  #detail{position:fixed;inset:0;background:#0b0b0c;overflow:auto;padding:20px 16px 60px;display:none;z-index:50}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row between" style="margin-bottom:18px">
+    <div class="brand"><span class="logo">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 12h16"/><path d="M7 7v10"/><path d="M17 7v10"/></svg>
+    </span> Doc Fit <span class="tag">لوحة المالك</span></div>
+    <button class="btn tiny ghost hidden" id="outBtn">خروج</button>
+  </div>
+
+  <div id="gate">
+    <div class="card">
+      <h2 style="margin-bottom:6px">دخول المالك</h2>
+      <div class="tiny muted" style="margin-bottom:14px">الإيميل أو رقم التليفون + الباسورد بتاع حسابك.</div>
+      <input id="ident" type="text" placeholder="الإيميل أو رقم التليفون">
+      <input id="pass" type="password" placeholder="الباسورد" style="margin-top:10px">
+      <button class="btn primary big" style="margin-top:10px" id="loginBtn">دخول</button>
+      <div id="gateMsg" class="tiny" style="margin-top:10px;color:var(--red)"></div>
+    </div>
+  </div>
+
+  <div id="panel" class="hidden">
+    <div class="kpi">
+      <div class="card"><b id="kUsers">—</b><span>إجمالي المسجلين</span></div>
+      <div class="card"><b id="kActive">—</b><span>نشطين آخر ٢٤ ساعة</span></div>
+      <div class="card"><b id="kStopped">—</b><span>سجلوا ووقفوا</span></div>
+      <div class="card"><b id="kWorkouts">—</b><span>إجمالي التمارين</span></div>
+    </div>
+
+    <div class="sec-title"><h2>لينك المالك</h2></div>
+    <div class="card" style="padding:14px">
+      <div class="tiny dim2" style="margin-bottom:8px">لينك بيفتح اللوحة على طول من غير باسورد. أي حد يوصله يبقى مالك — خليه لنفسك.</div>
+      <button class="btn tiny" id="ownKeyBtn">لينك جديد</button>
+      <div id="ownKeyOut" class="tiny" style="margin-top:10px"></div>
+    </div>
+
+    <div class="sec-title"><h2>التسجيلات آخر ١٤ يوم</h2></div>
+    <div class="card" style="padding:14px"><div id="chart"></div>
+      <div class="tiny dim2" style="margin-top:8px">عدد الحسابات الجديدة كل يوم.</div></div>
+
+    <div class="sec-title"><h2>الحسابات</h2><span class="tiny dim2" id="upd"></span></div>
+    <div class="row" style="gap:8px;margin:0 0 10px">
+      <button class="btn tiny" id="csvBtn">تصدير CSV</button>
+      <button class="btn tiny ghost" id="xlsBtn">تصدير Excel</button>
+    </div>
+    <div class="card" style="padding:8px 14px">
+      <div class="scroll">
+        <table>
+          <thead><tr><th>الاسم</th><th>الرقم / الإيميل</th><th>التسجيل</th><th>آخر دخول</th><th>عدد الدخولات</th><th>الهدف</th><th>تمارين</th><th></th></tr></thead>
+          <tbody id="rows"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="tiny dim2" style="margin-top:14px">بتشوف الخطة والتمارين والتقدم — قراءة بس. مفيش تعديل على بيانات حد، ومفيش تفاصيل أكل.</div>
+    <button class="btn big" style="margin-top:16px" id="reloadBtn">تحديث</button>
+  </div>
+</div>
+
+<div id="detail">
+  <div class="row between" style="margin-bottom:14px">
+    <b id="dTitle">—</b>
+    <button class="btn tiny ghost" id="dClose">إغلاق</button>
+  </div>
+  <div id="dBody"></div>
+</div>
+
+<script src="js/config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var B = window.DF_BACKEND || { url: '', key: '' };
+  var auth = null, users = [];
+  var ownerKey = null;
+  var $ = function (id) { return document.getElementById(id); };
+  function api(p) { return B.url.replace(/\/$/, '') + p; }
+  function hdr(a) {
+    return { 'apikey': B.key, 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + (a || B.key) };
+  }
+  function msg(t) { $('gateMsg').textContent = t || ''; }
+  function norm(raw) {
+    var v = String(raw || '').trim();
+    if (v.indexOf('@') > 0) return v.toLowerCase();
+    var d = v.replace(/[^0-9]/g, '');
+    if (d.length < 8) return null;
+    if (d.indexOf('00') === 0) d = d.slice(2);
+    if (d.indexOf('20') !== 0) d = d.charAt(0) === '0' ? '20' + d.slice(1) : '20' + d;
+    if (d.length !== 12) return null;            // 20 + 10 أرقام بس
+    return d + '@docfit.local';
+  }
+
+  function appSession() {
+    try {
+      var S = JSON.parse(localStorage.getItem('docfit.v1') || '{}');
+      return (S.auth && S.auth.token && S.auth.uid) ? S.auth : null;
+    } catch (e) { return null; }
+  }
+
+  function autoOpen() {
+    var a = appSession();
+    if (!a) {
+      $('gateMsg').innerHTML = 'سجّل دخول في التطبيق الأول، وبعدها اللوحة هتفتح لوحدها.' +
+        '<br><a class="btn tiny" style="margin-top:10px;display:inline-block" href="./index.html">افتح التطبيق</a>';
+      $('gate').querySelector('h2').textContent = 'اللوحة للمالك بس';
+      $('gate').querySelector('.tiny.muted').textContent = 'مفيش جلسة حساب على المتصفح ده.';
+      var lg = document.getElementById('loginBtn'); if (lg) lg.classList.add('hidden');
+      var i1 = $('ident'); if (i1) i1.classList.add('hidden');
+      var i2 = $('pass'); if (i2) i2.classList.add('hidden');
+      return;
+    }
+    auth = a.token;
+    sessionStorage.setItem('df_admin', auth);
+    boot();
+  }
+
+  function login() {
+    var email = norm($('ident').value);
+    var pass = $('pass').value || '';
+    if (!email) { msg('اكتب إيميل أو رقم تليفون صحيح'); return; }
+    if (pass.length < 6) { msg('الباسورد ٦ حروف على الأقل'); return; }
+    msg('');
+    fetch(api('/auth/v1/token?grant_type=password'), {
+      method: 'POST', headers: hdr(), body: JSON.stringify({ email: email, password: pass })
+    }).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error('bad'); return j; }); })
+      .then(function (j) { auth = j.access_token; sessionStorage.setItem('df_admin', auth); boot(); })
+      .catch(function () { msg('الباسورد غلط'); });
+  }
+
+  function fdate(t) {
+    if (!t) return '—';
+    var d = new Date(t), now = Date.now();
+    var diff = Math.floor((now - d.getTime()) / 864e5);
+    if (diff === 0) return 'النهاردة';
+    if (diff === 1) return 'امبارح';
+    if (diff < 30) return 'من ' + diff + ' يوم';
+    return d.toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit', year: '2-digit' });
+  }
+  function goalAr(g) { return g === 'cut' ? 'تنشيف' : g === 'bulk' ? 'تضخيم' : g === 'maintain' ? 'ثبات' : '—'; }
+
+  function load() {
+    if (!auth && !ownerKey) return;
+    var call = ownerKey
+      ? fetch(api('/rest/v1/rpc/owner_users'), { method: 'POST', headers: hdr(), body: JSON.stringify({ p_token: ownerKey }) })
+      : fetch(api('/rest/v1/rpc/admin_users'), { method: 'POST', headers: hdr(auth), body: '{}' });
+    call
+      .then(function (r) { if (!r.ok) throw new Error('forbidden'); return r.json(); })
+      .then(function (list) {
+        users = list;
+        var now = Date.now(), day = 864e5, active = 0, stopped = 0, workouts = 0;
+        $('rows').innerHTML = list.map(function (u, i) {
+          var seen = u.last_seen ? new Date(u.last_seen).getTime() : 0;
+          var isActive = now - seen < day;
+          if (isActive) active++; else stopped++;
+          workouts += (u.workouts || 0);
+          var contact = String(u.email || '').replace('@docfit.local', '');
+          return '<tr><td class="mail"><span class="dot' + (isActive ? '' : ' off') + '"></span>' + (u.display || '—') + '</td>' +
+            '<td dir="ltr">' + (contact || '—') + '</td>' +
+            '<td>' + fdate(u.registered) + '</td>' +
+            '<td>' + fdate(u.last_login || u.last_seen) + '</td>' +
+            '<td><b>' + (u.logins || 0) + '</b></td>' +
+            '<td>' + goalAr(u.goal) + '</td>' +
+            '<td><b>' + (u.workouts || 0) + '</b></td>' +
+            '<td><button class="btn tiny" data-i="' + i + '">عرض</button> ' +
+            '<button class="btn tiny ghost" data-pw="' + i + '">باسورد</button></td></tr>';
+        }).join('') || '<tr><td colspan="8" class="muted">مفيش حسابات لسه</td></tr>';
+        $('kUsers').textContent = list.length;
+        $('kActive').textContent = active;
+        $('kStopped').textContent = stopped;
+        $('kWorkouts').textContent = workouts;
+        try { drawChart(list); } catch (e) { }
+        $('upd').textContent = 'آخر تحديث ' + new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' });
+      })
+      .catch(function () { msg('الحساب ده مش مالك التطبيق'); signOut(); });
+  }
+
+  function openUser(u) {
+    $('dTitle').textContent = u.display || u.email;
+    $('dBody').innerHTML = '<div class="card">جاري التحميل…</div>';
+    $('detail').style.display = 'block';
+    fetch(api('/rest/v1/rpc/admin_user_data'), { method: 'POST', headers: hdr(auth), body: JSON.stringify({ target: u.user_id }) })
+      .then(function (r) { return r.json(); })
+      .then(function (rows) {
+        var byKind = {};
+        (rows || []).forEach(function (r) { byKind[r.kind] = byKind[r.kind] || []; byKind[r.kind].push(r); });
+        var prof = (byKind.profile && byKind.profile[0] && byKind.profile[0].data) || {};
+        var sessions = (byKind.session || []).map(function (r) { return r.data; });
+        var prs = (byKind.pr || []).map(function (r) { return r.data; });
+        var prog = (byKind.program && byKind.program[0] && byKind.program[0].data) || null;
+        var plan = prog && prog.plan ? prog.plan : null;
+        var last = sessions.slice().sort(function (a, b) { return new Date(b.date || 0) - new Date(a.date || 0); })[0];
+
+        var h = '<div class="card"><b>الملف</b>' +
+          '<div class="rowline"><span>الهدف</span><b>' + goalAr(prof.goal) + '</b></div>' +
+          '<div class="rowline"><span>الوزن / الطول</span><b>' + (prof.weight || '—') + ' كجم · ' + (prof.height || '—') + ' سم</b></div>' +
+          '<div class="rowline"><span>عدد التمارين</span><b>' + sessions.length + '</b></div>' +
+          '<div class="rowline"><span>آخر تمرين</span><b>' + (last ? fdate(last.date) : '—') + '</b></div>' +
+          '<div class="rowline"><span>أرقام قياسية</span><b>' + prs.length + '</b></div></div>';
+
+        if (plan) {
+          h += '<div class="card" style="margin-top:12px"><b>خطته (' + (prog.ar || 'برنامج') + ')</b>' +
+            plan.map(function (d) {
+              return '<div style="margin-top:10px"><div class="tiny dim2" style="margin-bottom:4px">' + (d.ar || '') + (d.rest ? ' — راحة' : '') + '</div>' +
+                (d.ex || []).map(function (it) {
+                  var name = it.n || it.x;
+                  return '<div class="rowline"><span>' + name + '</span><b>' + (it.s || '') + '×' + (it.r || '') + '</b></div>';
+                }).join('') + '</div>';
+            }).join('') + '</div>';
+        }
+        if (last && last.entries) {
+          h += '<div class="card" style="margin-top:12px"><b>آخر تمرين سجّله</b>' +
+            last.entries.map(function (e) {
+              var sets = (e.sets || []).map(function (s) { return s.w + '×' + s.r; }).join(' · ');
+              return '<div class="rowline"><span>' + (e.n || e.x) + '</span><b>' + (sets || '—') + '</b></div>';
+            }).join('') + '</div>';
+        }
+        $('dBody').innerHTML = h;
+      })
+      .catch(function () { $('dBody').innerHTML = '<div class="card">مش قادر أجيب البيانات</div>'; });
+  }
+
+  function boot() {
+    $('gate').classList.add('hidden');
+    $('panel').classList.remove('hidden');
+    $('outBtn').classList.remove('hidden');
+    load();
+  }
+  function signOut() {
+    auth = null; sessionStorage.removeItem('df_admin'); sessionStorage.removeItem('df_owner'); ownerKey = null;
+    $('panel').classList.add('hidden'); $('gate').classList.remove('hidden'); $('outBtn').classList.add('hidden');
+  }
+
+  $('loginBtn').onclick = login;
+  $('reloadBtn').onclick = load;
+
+
+  $('outBtn').onclick = signOut;
+
+  var okb = document.getElementById('ownKeyBtn');
+  if (okb) okb.onclick = function () {
+    if (!ownerKey) { $('ownKeyOut').innerHTML = '<span class="dim2">الخاصية دي بتشتغل من لينك المالك. افتح اللوحة بلينك المالك الأول.</span>'; return; }
+    fetch(api('/rest/v1/rpc/owner_new_key'), { method: 'POST', headers: hdr(), body: JSON.stringify({ p_token: ownerKey }) })
+      .then(function (r) { return r.text(); })
+      .then(function (t) {
+        var k = (t || '').replace(/"/g, '').trim();
+        if (!k || k === 'not_allowed') { $('ownKeyOut').innerHTML = '<span style="color:#ffb3b3">مش قادر أولّد لينك</span>'; return; }
+        var link = location.origin + '/admin.html?k=' + k;
+        $('ownKeyOut').innerHTML = '<div dir="ltr" style="font-size:12px;word-break:break-all;background:rgba(255,255,255,.05);padding:8px;border-radius:8px">' + link + '</div>' +
+          '<button class="btn tiny" style="margin-top:8px" onclick="var t=this.previousElementSibling.innerText;navigator.clipboard.writeText(t);this.textContent=\'اتنسخ ✓\'">انسخ اللينك</button>' +
+          '<div class="dim2" style="margin-top:8px">اللينك الجديد شغال على طول. لو عايز تلغي القديم قولي وأعمله.</div>';
+      }).catch(function () { $('ownKeyOut').innerHTML = 'مش قادر'; });
+  };
+  $('dClose').onclick = function () { $('detail').style.display = 'none'; };
+  /* ===== رسم النشاط ===== */
+  function drawChart(list) {
+    var days = 14, now = new Date();
+    var buckets = [];
+    for (var i = days - 1; i >= 0; i--) {
+      var d = new Date(now.getTime() - i * 864e5);
+      buckets.push({ d: d, n: 0 });
+    }
+    var key = function (dt) { return dt.toISOString().slice(0, 10); };
+    var idx = {};
+    buckets.forEach(function (b, i) { idx[key(b.d)] = i; });
+    list.forEach(function (u) {
+      if (u.registered) {
+        var k = String(u.registered).slice(0, 10);
+        if (idx[k] !== undefined) buckets[idx[k]].n += 1;
+      }
+    });
+    var max = Math.max(1, Math.max.apply(null, buckets.map(function (b) { return b.n; })));
+    var w = 100, h = 46, bw = w / days;
+    var bars = buckets.map(function (b, i) {
+      var bh = (b.n / max) * (h - 10);
+      return '<rect x="' + (i * bw + 1) + '" y="' + (h - 8 - bh) + '" width="' + (bw - 2) + '" height="' + Math.max(1, bh) + '" rx="1.4" fill="#d6ff3f" opacity="' + (b.n ? '.9' : '.25') + '"></rect>' +
+        '<text x="' + (i * bw + bw / 2) + '" y="' + (h - 1) + '" font-size="2.6" fill="#6b7280" text-anchor="middle">' + b.d.getDate() + '</text>' +
+        (b.n ? '<text x="' + (i * bw + bw / 2) + '" y="' + (h - 10 - bh) + '" font-size="2.8" fill="#111" text-anchor="middle">' + b.n + '</text>' : '');
+    }).join('');
+    $('chart').innerHTML = '<svg viewBox="0 0 100 48" style="width:100%;height:130px">' + bars + '</svg>';
+  }
+
+  /* ===== تصدير ===== */
+  function tableRows() {
+    return users.map(function (u) {
+      return [u.display || '', String(u.email || '').replace('@docfit.local', ''), fdate(u.registered),
+        fdate(u.last_login || u.last_seen), u.logins || 0, goalAr(u.goal), u.workouts || 0];
+    });
+  }
+  var HEAD = ['الاسم', 'الرقم / الإيميل', 'التسجيل', 'آخر دخول', 'عدد الدخولات', 'الهدف', 'عدد التمارين'];
+
+  function download(name, mime, text) {
+    var blob = new Blob(['\ufeff' + text], { type: mime + ';charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+  }
+  function toCSV() {
+    var esc = function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; };
+    var lines = [HEAD.map(esc).join(',')];
+    tableRows().forEach(function (r) { lines.push(r.map(esc).join(',')); });
+    return lines.join('\r\n');
+  }
+  function toXLS() {
+    var rows = [HEAD].concat(tableRows());
+    var html = '<table border="1">' + rows.map(function (r) {
+      return '<tr>' + r.map(function (c) { return '<td>' + String(c == null ? '' : c) + '</td>'; }).join('') + '</tr>';
+    }).join('') + '</table>';
+    return '<html><head><meta charset="utf-8"></head><body>' + html + '</body></html>';
+  }
+  var csvBtn = document.getElementById('csvBtn');
+  if (csvBtn) csvBtn.addEventListener('click', function () {
+    download('docfit-users-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv', toCSV());
+  });
+  var xlsBtn = document.getElementById('xlsBtn');
+  if (xlsBtn) xlsBtn.addEventListener('click', function () {
+    download('docfit-users-' + new Date().toISOString().slice(0, 10) + '.xls', 'application/vnd.ms-excel', toXLS());
+  });
+
+  $('rows').addEventListener('click', function (e) {
+    var b = e.target.closest('button[data-i]');
+    if (b) { openUser(users[+b.getAttribute('data-i')]); return; }
+    var p = e.target.closest('button[data-pw]');
+    if (p) setPassword(users[+p.getAttribute('data-pw')]);
+  });
+
+  function setPassword(u) {
+    var np = prompt('باسورد جديد لـ ' + (u.display || u.email) + ' (٦ حروف على الأقل):');
+    if (!np) return;
+    if (np.length < 6) { alert('الباسورد لازم ٦ حروف على الأقل'); return; }
+    var url = ownerKey ? api('/rest/v1/rpc/owner_set_password') : api('/rest/v1/rpc/admin_set_password');
+    var payload = ownerKey ? { p_token: ownerKey, target: u.user_id, p_new: np } : { target: u.user_id, p_new: np };
+    fetch(url, { method: 'POST', headers: hdr(ownerKey ? null : auth), body: JSON.stringify(payload) }).then(function (r) { return r.text(); }).then(function (t) {
+      var out = (t || '').replace(/"/g, '').trim();
+      alert(out === 'ok' ? 'الباسورد اتغير' : ('مش قادر: ' + out));
+    }).catch(function () { alert('مش قادر أغيّر الباسورد'); });
+  }
+  $('pass').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
+
+  if (!B.url || !B.key) { msg('السيرفر لسه مش متظبط'); $('loginBtn').disabled = true; return; }
+  var m = /[?&]k=([A-Za-z0-9]+)/.exec(location.search || '');
+  if (m) { sessionStorage.setItem('df_owner', m[1]); try { history.replaceState(null, '', location.pathname); } catch (e) { } }
+  ownerKey = sessionStorage.getItem('df_owner') || null;
+  if (ownerKey) {
+    fetch(api('/rest/v1/rpc/owner_check'), { method: 'POST', headers: hdr(), body: JSON.stringify({ p_token: ownerKey }) })
+      .then(function (r) { return r.json(); })
+      .then(function (okv) {
+        if (okv === true) { boot(); }
+        else { sessionStorage.removeItem('df_owner'); ownerKey = null; auth = sessionStorage.getItem('df_admin'); if (auth) boot(); else autoOpen(); }
+      })
+      .catch(function () { sessionStorage.removeItem('df_owner'); ownerKey = null; autoOpen(); });
+    return;
+  }
+  auth = sessionStorage.getItem('df_admin');
+  if (auth) { boot(); } else { autoOpen(); }
+})();
+</script>
+</body>
+</html>

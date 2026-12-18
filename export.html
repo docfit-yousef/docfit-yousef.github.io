@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Doc Fit — ملفك</title>
+<style>
+  :root{ --lime:#d6ff3f; --ink:#0b0c0e; --ink2:#15171b; --muted:#6b7280; --line:#e5e7eb; }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; background:#f3f4f6; font-family:"Segoe UI",Tahoma,Arial,sans-serif; color:#111; overflow-x:hidden; max-width:100%; }
+  img,table{ max-width:100%; }
+  .bar{ position:sticky; top:0; z-index:9; background:var(--ink); color:#fff; padding:9px 12px; display:flex; gap:8px; align-items:center; justify-content:space-between; flex-wrap:wrap; }
+  .bar b{ font-size:15px; }
+  .bar .btns{ display:flex; gap:8px; }
+  .bar button{ background:var(--lime); color:#111; border:0; border-radius:10px; padding:9px 14px; font-size:14px; font-weight:700; cursor:pointer; }
+  .bar a{ color:#fff; opacity:.8; font-size:13px; text-decoration:none; }
+  .page{ background:#fff; width:100%; max-width:210mm; margin:12px auto; padding:16px 14px; box-shadow:0 4px 24px rgba(0,0,0,.12); }
+  @media (min-width:820px){ .page{ padding:14mm 13mm; min-height:297mm; } }
+  .head{ display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; background:var(--ink); color:#fff; border-radius:12px; padding:10px 12px; margin-bottom:14px; border-bottom:4px solid var(--lime); }
+  .brand{ display:flex; align-items:center; gap:9px; }
+  .logo{ width:38px; height:38px; border-radius:11px; background:var(--lime); display:grid; place-items:center; font-weight:900; font-size:19px; color:#111; }
+  .brand h1{ margin:0; font-size:19px; letter-spacing:-.3px; }
+  .brand span{ font-size:11px; color:var(--muted); display:block; }
+  .brand span{ color:#c7cbd1; }
+  .brand h1{ color:#fff; }
+  .meta{ text-align:left; font-size:11px; color:#c7cbd1; line-height:1.7; }
+  .meta b{ color:#fff; font-size:12.5px; display:block; margin-bottom:2px; }
+  h2.s{ font-size:14.5px; margin:16px 0 8px; padding:5px 10px; border-radius:8px; background:#f3f6ea; border-right:4px solid var(--lime); }
+  .kpis{ display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+  .kpi{ min-width:88px; }
+  .kpi{ flex:1; border:1px solid #e3e8d6; background:#fbfcf7; border-radius:10px; padding:8px 10px; text-align:center; }
+  .kpi b{ color:#1b1f16; }
+  .kpi b{ display:block; font-size:17px; }
+  .kpi span{ font-size:10.5px; color:var(--muted); }
+  table{ width:100%; border-collapse:collapse; font-size:11.5px; table-layout:fixed; }
+  td,th{ overflow-wrap:anywhere; word-break:break-word; }
+  th,td{ border:1px solid var(--line); padding:6px 8px; text-align:right; vertical-align:top; }
+  th{ background:#f3f6ea; font-size:11px; color:#3a4250; }
+  tbody tr:nth-child(even) td{ background:#fbfcfa; }
+  td.num{ text-align:center; white-space:nowrap; }
+  .meal{ margin-bottom:10px; border:1px solid var(--line); border-radius:10px; overflow:hidden; page-break-inside:avoid; }
+  .meal .top{ display:flex; justify-content:space-between; align-items:center; background:linear-gradient(90deg,#f3f6ea,#fbfcfa); padding:7px 10px; font-size:12.5px; font-weight:700; border-bottom:1px solid var(--line); }
+  .meal .top .ic{ display:inline-block; width:18px; text-align:center; margin-left:6px; }
+  .meal .top .mac{ font-weight:500; font-size:10.5px; color:var(--muted); }
+  .tot2{ margin-top:4px; font-size:11px; color:#4b5563; text-align:center; }
+  .tot{ margin-top:10px; border:2px solid var(--ink); background:var(--lime); border-radius:10px; padding:9px 11px; display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; font-size:12.5px; font-weight:700; color:#111; }
+  .rules{ font-size:11.5px; line-height:1.85; }
+  .rules li{ margin-bottom:3px; }
+  .pfoot{ display:none; }
+  @media print{
+    .pfoot{ display:flex; position:fixed; bottom:0; left:0; right:0; justify-content:space-between;
+      font-size:9.5px; color:#6b7280; border-top:1px solid #e5e7eb; padding-top:4px; background:#fff; }
+  }
+  .foot{ margin-top:16px; border-top:1px solid var(--line); padding-top:8px; font-size:10.5px; color:var(--muted); display:flex; justify-content:space-between; }
+  .badge{ display:inline-block; background:var(--lime); border-radius:6px; padding:1px 7px; font-size:10.5px; font-weight:700; }
+  @media print{
+    body{ background:#fff; }
+    .bar{ display:none; }
+    .page{ width:auto; max-width:none; min-height:0; margin:0; padding:0; box-shadow:none; }
+    @page{ size:A4; margin:10mm; }
+  }
+</style>
+</head>
+<body>
+<div class="bar">
+  <b>Doc Fit — ملفك جاهز للطباعة</b>
+  <div class="btns">
+    <button onclick="window.print()">احفظ PDF</button>
+    <a href="index.html">رجوع للتطبيق</a>
+  </div>
+</div>
+<div class="page" id="out">جاري التحضير…</div>
+
+<script src="js/ex1.js?v=b1797608515"></script>
+<script src="js/ex2.js?v=b1797608515"></script>
+<script src="js/ex3.js?v=b1797608515"></script>
+<script src="js/data.js?v=b1797608515"></script>
+<script src="js/programs.js?v=b1797608515"></script>
+<script src="js/foods-db.js?v=b1797608515"></script>
+<script src="js/nutrition.js?v=b1797608515"></script>
+<script src="js/diet2.js?v=b1797608515"></script>
+<script src="js/program-norm.js?v=b1797608515"></script>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'docfit.v1';
+  var S = {};
+  try { S = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { S = {}; }
+  var q = new URLSearchParams(location.search);
+  var kind = q.get('t') === 'workout' ? 'workout' : 'diet';
+  var name = ((S.profile && S.profile.name) || S.name || (S.auth && S.auth.display) || 'صاحب الحساب');
+  var today = new Date().toLocaleDateString('ar-EG', { year: 'numeric', month: 'long', day: 'numeric' });
+
+  function exName(id) {
+    var e = (window.EX || []).filter(function (x) { return x.id === id; })[0];
+    if (e) return e.ar;
+    var c = (S.customEx || []).filter(function (x) { return x.id === id; })[0];
+    return c ? c.name : id;
+  }
+  function head(sub) {
+    return '<div class="head"><div class="brand"><div class="logo">DF</div>' +
+      '<div><h1>Doc Fit</h1><span>تمرين وغذاء على مقاسك</span></div></div>' +
+      '<div class="meta"><b>' + name + ' — ' + sub + '</b><br>' + today + '</div></div>';
+  }
+  function foot() {
+    return '<div class="foot"><span>إعداد: Dr/Youssef Osama</span><span>Doc Fit</span></div>' +
+      '<div class="pfoot"><span>' + name + ' — Doc Fit</span><span>إعداد: Dr/Youssef Osama</span></div>';
+  }
+
+  function sortMeals(meals) {
+    var ORD = { 'فطار': 0, 'قبل التمرين': 1, 'غدا': 2, 'سناك': 3, 'عشا': 4 };
+    return meals.slice().sort(function (a, b) {
+      var ka = (a.label && (a.label.ar || a.label)) || '';
+      var kb = (b.label && (b.label.ar || b.label)) || '';
+      return (ORD[ka] === undefined ? 9 : ORD[ka]) - (ORD[kb] === undefined ? 9 : ORD[kb]);
+    });
+  }
+
+  function dietPage() {
+    var t = window.calcTargets(S.profile || {});
+    if (!t) return head('نظام الغذاء') + '<p>محتاجين الطول والوزن والهدف الأول.</p>';
+    var d = window.buildDietFromPrefs(t, Object.assign({}, S.prefs || {}, { weight: (S.profile||{}).weight, goal: (S.profile||{}).goal, meals: (S.prefs && S.prefs.meals) || 4 }), S.dayType || 'train');
+    var goalName = { cut: 'تنشيف', maintain: 'ثبات', bulk: 'تضخيم' }[t.goal] || '';
+    var h = head('نظام غذائي — ' + goalName + ' · ' + (d.dayType === 'train' ? 'يوم تمرين' : 'يوم راحة'));
+    h += '<div class="kpis">' +
+      '<div class="kpi"><b>' + t.kcal + '</b><span>سعرة / يوم</span></div>' +
+      '<div class="kpi"><b>' + t.protein + ' جم</b><span>بروتين</span></div>' +
+      '<div class="kpi"><b>' + t.carbs + ' جم</b><span>كارب</span></div>' +
+      '<div class="kpi"><b>' + t.fat + ' جم</b><span>دهون</span></div>' +
+      '<div class="kpi"><b>' + (t.water || '') + ' لتر</b><span>مياه</span></div></div>';
+
+    h += '<h2 class="s">الوجبات</h2>';
+    var byName = { 'فطار': '٧:٣٠ ص', 'قبل التمرين': 'قبل التمرين', 'غدا': '٢:٠٠ م', 'سناك': '٥:٣٠ م', 'عشا': '٨:٣٠ م' };
+    sortMeals(d.meals).forEach(function (m, i) {
+      var when = byName[m.label.ar] || '';
+      var emo = { 'فطار': '🌅', 'قبل التمرين': '🍌', 'غدا': '🍽️', 'سناك': '🍎', 'عشا': '🌙' }[m.label.ar] || '🍽️';
+      h += '<div class="meal"><div class="top"><span><span class="ic">' + emo + '</span>' + when + ' — ' + m.label.ar + '</span>' +
+        '<span class="mac">' + m.kcal + ' سعرة · بروتين ' + m.macros.p + ' · كارب ' + m.macros.c + ' · دهون ' + m.macros.f + '</span></div>' +
+        '<table><thead><tr><th>المكوّن</th><th style="width:22%">الكمية</th><th style="width:22%">سعرات</th></tr></thead><tbody>';
+      m.items.forEach(function (it) {
+        var kcal = Math.round((it.f.p * 4 + it.f.c * 4 + it.f.f * 9) * it.g / 100);
+        h += '<tr><td>' + it.f.ar + '</td><td class="num">' + it.g + ' جم</td><td class="num">' + kcal + '</td></tr>';
+      });
+      h += '</tbody></table></div>';
+    });
+    var diff = d.total.kcal - t.kcal;
+    var okPct = Math.abs(diff) <= t.kcal * 0.02;
+    h += '<div class="tot"><span>إجمالي اليوم</span><span>' + d.total.kcal + ' سعرة (هدفك ' + t.kcal + ')</span></div>' +
+      '<div class="tot2">' + (okPct
+        ? 'الخطة مطابقة لهدفك (±' + Math.abs(diff) + ' سعرة)'
+        : 'الفرق ' + Math.abs(diff) + ' سعرة عن هدفك') +
+      ' · بروتين ' + d.total.p + ' جم · كارب ' + d.total.c + ' جم · دهون ' + d.total.f + ' جم</div>';
+
+    if (d.subs && d.subs.length) {
+      h += '<h2 class="s">البدائل</h2><table><thead><tr><th style="width:38%">بدل ١٠٠ جم من</th><th>البديل والكمية</th></tr></thead><tbody>';
+      d.subs.slice(0, 16).forEach(function (row) {
+        var base = (window.FOODDBIDX || {})[row[0]];
+        if (!base) return;
+        var swaps = row.slice(1).map(function (x) {
+          var f = (window.FOODDBIDX || {})[x[0]];
+          return f ? (f.ar + ' ' + Math.round(100 * x[1]) + ' جم') : '';
+        }).filter(Boolean).join(' · ');
+        if (!swaps) return;
+        h += '<tr><td>' + base.ar + '</td><td>' + swaps + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    }
+    var rules = [];
+    if (d.rules) {
+      Object.keys(d.rules).forEach(function (k) {
+        var v = d.rules[k];
+        if (typeof v === 'string') rules.push(v);
+        else if (Array.isArray(v)) rules = rules.concat(v);
+      });
+    }
+    rules = rules.concat([
+      'مياه: ' + (t.water || 3) + ' لتر في اليوم العادي، و' + ((t.water || 3) + 0.5).toFixed(1) + ' لتر في يوم التمرين.',
+      'ملح: ملعقة صغيرة على الأكل كفاية، ولو بتعرق كتير زوّد شوية.',
+      'كرياتين: ٥ جم يوميًا في أي وقت، مش شرط قبل التمرين.'
+    ]);
+    h += '<h2 class="s">قواعد اليوم</h2><ul class="rules">' + rules.slice(0, 12).map(function (r) { return '<li>' + r + '</li>'; }).join('') + '</ul>';
+    return h + foot();
+  }
+
+  function program() {
+    var id = S.programId, p = null;
+    if (id === 'personal' && S.myProgram) {
+      var mp = S.myProgram;
+      p = { ar: 'برنامجي', plan: mp.d.map(function (day) { return { ar: day.n2 || day.n, rest: !!day.rest, ex: (day.ex || []).map(function (e) { return { x: e.id || e.x, s: e.s, r: e.r, rir: e.rir, note: e.note }; }) }; }) };
+    } else if (id === 'gen' && S.genProgram) {
+      p = window.normalizeProgram ? window.normalizeProgram(S.genProgram) : S.genProgram;
+    } else {
+      p = (window.PROGRAMS || []).filter(function (x) { return x.id === id; })[0] || (window.PROGRAMS || [])[0];
+      if (p && window.normalizeProgram) p = window.normalizeProgram(p);
+    }
+    var h = head('برنامج التمرين — ' + (p ? (p.ar || '') : ''));
+    if (!p) return h + '<p>مفيش برنامج متسجل.</p>';
+    var muscles = {};
+    p.plan.forEach(function (day, i) {
+      h += '<h2 class="s">' + (day.ar || ('يوم ' + (i + 1))) + (day.rest ? ' — راحة' : '') + '</h2>';
+      if (day.rest) { h += '<div class="rules">يوم راحة: مشي ٢٠–٣٠ دقيقة لو تحب.</div>'; return; }
+      h += '<table><thead><tr><th style="width:44%">التمرين</th><th>مجموعات</th><th>عدات</th><th>RIR</th><th>ملاحظة</th></tr></thead><tbody>';
+      (day.ex || []).forEach(function (ex) {
+        var e = (window.EX || []).filter(function (x) { return x.id === ex.x; })[0];
+        if (e) muscles[e.m] = (muscles[e.m] || 0) + (ex.s || 0);
+        h += '<tr><td>' + exName(ex.x) + '</td><td class="num">' + (ex.s || '') + '</td><td class="num">' + (ex.r || '') +
+          '</td><td class="num">' + (ex.rir != null ? ex.rir : '—') + '</td><td>' + (ex.note || '—') + '</td></tr>';
+      });
+      h += '</tbody></table>';
+    });
+    h += '<h2 class="s">تغطية العضلات في الأسبوع</h2><table><thead><tr><th>العضلة</th><th>إجمالي المجموعات</th></tr></thead><tbody>';
+    Object.keys(muscles).sort(function (a, b) { return muscles[b] - muscles[a]; }).forEach(function (k) {
+      var m = (window.MUSCLE || {})[k] || { ar: k };
+      h += '<tr><td>' + (m.ar || k) + '</td><td class="num">' + muscles[k] + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    h += '<h2 class="s">قواعد التمرين</h2><ul class="rules">' +
+      '<li>أقصى مجموعتين لكل تمرين، والحجم بيزيد بزيادة الزوايا مش بزيادة المجموعات.</li>' +
+      '<li>RIR يعني كام عدة فاضلة في العدة الأخيرة: ٢–٣ في الأساس، ٠–١ في آخر عدة من التمرين الأخير.</li>' +
+      '<li>سخّن بمجموعات خفيفة متزايدة قبل أول تمرين في كل عضلة.</li>' +
+      '<li>كل ٥–٨ أسابيع خد أسبوع ديلود: نص المجموعات ووزن أخف.</li></ul>';
+    return h + foot();
+  }
+
+  document.title = name + ' — ' + (kind === 'workout' ? 'برنامج التمرين' : 'نظام غذائي') + ' | Doc Fit';
+  document.getElementById('out').innerHTML = kind === 'workout' ? program() : dietPage();
+  if (q.get('print') === '1') setTimeout(function () { window.print(); }, 500);
+})();
+</script>
+</body>
+</html>
