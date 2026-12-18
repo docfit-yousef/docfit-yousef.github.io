@@ -47,7 +47,7 @@
       '<button class="opt" data-act="editProfile">' + ic('edit') + window.L('عدّل بياناتك وأهدافك', 'Edit your details and goals') + '</button>' +
       '<button class="opt" data-act="plate">' + ic('calc') + window.L('حاسبة الطارات', 'Plate calculator') + '</button>' +
       '<button class="opt" data-act="notifSheet">' + ic('bell') + window.L('التنبيهات (تمرين ومياه)', 'Notifications (workout & water)') + '</button>' +
-      '<button class="opt" data-act="exportData">' + ic('down') + window.L('صدّر بياناتك (ملف)', 'Export your data') + '</button>' +
+      '<button class="opt" data-act="exportData">' + ic('down') + window.L('نسخة احتياطية (صدّر كل بياناتك)', 'Backup (export all data)') + '</button>' +
       '<button class="opt" data-act="resetLogsSheet" style="color:#ffb3b3">' + ic('down') + window.L('تصفير السجلات', 'Reset my logs') + '</button>' +
       '<button class="opt" data-act="nameSheet">' + ic('user') + window.L('اسمك في ملفات الـ PDF', 'Name on your PDFs') + '</button>' +
       '<a class="opt" href="export.html?t=diet&print=1" target="_blank">' + ic('down') + window.L('حمّل نظام الغذاء PDF', 'Diet plan PDF') + '</a>' +
@@ -55,7 +55,8 @@
       '<button class="opt" data-act="passSheet">' + ic('edit') + window.L('تغيير الباسورد', 'Change password') + '</button>' +
       '<a class="opt" href="privacy.html" target="_blank">' + ic('user') + window.L('الخصوصية', 'Privacy') + '</a>' +
       '<a class="opt" href="terms.html" target="_blank">' + ic('edit') + window.L('الشروط', 'Terms') + '</a>' +
-      '<button class="opt" data-act="importData">' + ic('up') + window.L('استورد ملف بيانات', 'Import a data file') + '</button>' +
+      '<button class="opt" data-act="importData">' + ic('up') + window.L('استرجاع من نسخة احتياطية', 'Restore from a backup') + '</button>' +
+      '<button class="opt" data-act="restorePrev">' + ic('up') + window.L('رجّع النسخة اللي قبل آخر استيراد', 'Undo last import') + '</button>' +
       '<button class="opt" data-act="resetData" style="color:var(--red)">' + ic('trash') + window.L('مسح كل البيانات', 'Clear all data') + '</button>' +
       '</div>' +
       '<div class="card tight" style="margin-top:14px"><b>' + window.L('خصوصيتك', 'Your privacy') + '</b>' +
@@ -105,13 +106,38 @@
   /* ---------- data export / import ---------- */
   window.exportData = function () {
     try {
-      var blob = new Blob([JSON.stringify(window.S, null, 2)], { type: 'application/json' });
+      var payload = { app: 'docfit', kind: 'backup', at: new Date().toISOString(), data: window.S };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
       var a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
       a.download = 'docfit-backup-' + window.dayKey() + '.json';
       document.body.appendChild(a); a.click(); a.remove();
       window.toast(window.L('الملف اتنزل', 'Backup downloaded'));
     } catch (e) { window.toast(window.L('مش قادر أصدّر', 'Export failed'), 'bad'); }
+  };
+
+  window.importConfirm = function () {
+    var d = window.__pendingImport;
+    if (!d) return;
+    try {
+      localStorage.setItem('docfit.prev', JSON.stringify(window.S));
+      window.S = d;
+      window.save();
+      window.__pendingImport = null;
+      window.closeSheet();
+      window.toast(window.L('البيانات رجعت ✓', 'Data imported ✓'));
+      window.render();
+    } catch (e) { window.toast(window.L('مش قادر أستورد', 'Import failed'), 'bad'); }
+  };
+  window.restorePrev = function () {
+    try {
+      var p = localStorage.getItem('docfit.prev');
+      if (!p) { window.toast(window.L('مفيش نسخة سابقة', 'No previous copy'), 'bad'); return; }
+      window.S = JSON.parse(p);
+      window.save(); window.closeSheet();
+      window.toast(window.L('رجعت النسخة اللي قبل الاستيراد', 'Restored the pre-import copy'));
+      window.render();
+    } catch (e) { window.toast(window.L('مش قادر', 'Failed'), 'bad'); }
   };
 
   window.importData = function () {
@@ -409,6 +435,8 @@
       case 'barPlus': S.bar = S.bar + 2.5; window.save(); window.openSettings(); break;
       case 'exportData': window.exportData(); break;
       case 'importData': window.importData(); break;
+      case 'importConfirm': window.importConfirm(); break;
+      case 'restorePrev': window.restorePrev(); break;
       case 'resetData':
         if (confirm(window.L('هتمسح كل التمارين والأرقام. متأكد؟', 'This clears every workout and record. Are you sure?'))) {
           localStorage.removeItem('docfit.v1');
