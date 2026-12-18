@@ -181,8 +181,7 @@
     var perm0 = window.notifState();
     var r = window.remGet();
     var L = window.L;
-    var h = '<div class="row between"><h3>' + L('التنبيهات', 'Reminders') + '</h3>' +
-      '<button class="iconbtn ghost" data-act="closeSheet">✕</button></div>';
+    var h = '<h3 style="margin:0 0 10px">' + L('التنبيهات', 'Reminders') + '</h3>';
     if (perm0 !== 'granted') {
       h += '<div class="card tight" style="margin-bottom:10px"><b>' + L('لازم تسمح بالتنبيهات مرة واحدة', 'Allow notifications once') + '</b>' +
         '<div class="tiny dim2" style="margin:4px 0 8px">' + L('هيسألك المتصفح مرة واحدة بس.', 'The browser asks once.') + '</div>' +

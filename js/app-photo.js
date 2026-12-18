@@ -10,8 +10,7 @@
   /* ---------- إعدادات المفتاح ---------- */
   window.photoKeySheet = function () {
     var has = window.photoHasKey();
-    var h = '<div class="row between"><h3>' + window.L('مفتاح Gemini', 'Gemini API key') + '</h3>' +
-      '<button class="iconbtn ghost" data-act="closeSheet">✕</button></div>' +
+    var h = '<h3 style="margin:0 0 10px">' + window.L('مفتاح Gemini', 'Gemini API key') + '</h3>' +
       '<div class="tiny muted" style="margin:4px 0 10px">' +
       window.L('تحليل صورة الأكل بيستخدم Gemini. حط مفتاحك الخاص — بيتخزن على جهازك بس، ومش بيتبعت لأي سيرفر بتاعنا.',
         'Photo analysis uses Gemini. Paste your own key — it stays on this device only, never on our server.') + '</div>' +
@@ -222,8 +221,7 @@
   };
 
   function paint() {
-    var h = '<div class="row between"><h3>' + window.L('صورة الأكل', 'Food photo') + '</h3>' +
-      '<button class="iconbtn ghost" data-act="closeSheet">✕</button></div>';
+    var h = '<h3 style="margin:0 0 10px">' + window.L('صورة الأكل', 'Food photo') + '</h3>';
 
     if (P.busy) {
       h += '<div class="card tight center" style="padding:26px 14px">' +
